@@ -74,9 +74,21 @@ class _MyAppState extends State<MyApp> {
 
     await TokenStorage.instance.clearJwt();
     if (!mounted) return;
+
     setState(() {
       _isLoggedIn = false;
     });
+
+    if (!mounted) return;
+    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => LoginScreen(
+          onLogin: _handleLogin,
+          authService: widget.authService,
+        ),
+      ),
+      (route) => false,
+    );
   }
 
   @override

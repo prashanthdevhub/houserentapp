@@ -3,7 +3,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:rentledg/services/token_storage.dart';
 
 class ProfileScreen extends StatelessWidget {
-  final VoidCallback onLogout;
+  final Future<void> Function() onLogout;
 
   const ProfileScreen({super.key, required this.onLogout});
 
@@ -18,8 +18,8 @@ class ProfileScreen extends StatelessWidget {
     await TokenStorage.instance.clearJwt();
 
     if (!context.mounted) return;
-    Navigator.of(context).pop();
-    onLogout();
+
+    await onLogout();
   }
 
   @override

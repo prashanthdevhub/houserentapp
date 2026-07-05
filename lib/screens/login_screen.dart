@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:rentledg/screens/signin_screen.dart';
+import 'package:rentledg/screens/home_screen.dart';
 import 'package:rentledg/services/auth_service.dart';
 import 'package:rentledg/services/token_storage.dart';
 
@@ -30,17 +32,52 @@ class _LoginScreenState extends State<LoginScreen> {
       _isLoading = true;
     });
 
-    final jwt = await _authService.signInWithGoogle();
+    final authResult = await _authService.signInWithGoogle();
 
     if (!mounted) return;
 
-    if (jwt != null && jwt.isNotEmpty) {
-      debugPrint('LoginScreen received jwt: $jwt');
-      widget.onLogin(jwt);
-      await TokenStorage.instance.saveJwt(jwt);
-    } else {
+    if (authResult == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Google sign-in failed. Please try again.')),
+      );
+    } else if (authResult.isUserExisting) {
+      final jwt = authResult.jwt;
+      if (jwt != null && jwt.isNotEmpty) {
+        debugPrint('LoginScreen received jwt: $jwt');
+        widget.onLogin(jwt);
+        await TokenStorage.instance.saveJwt(jwt);
+        if (!mounted) return;
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => RentLedgeHome(
+              onToggleTheme: () {},
+              currentThemeMode: ThemeMode.light,
+              onLogout: () async {},
+            ),
+          ),
+        );
+      }
+    } else {
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => SignInScreen(
+            userName: authResult.userName,
+            email: authResult.email,
+            sub: authResult.sub,
+            onContinue: () {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => RentLedgeHome(
+                    onToggleTheme: () {},
+                    currentThemeMode: ThemeMode.light,
+                    onLogout: () async {},
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
       );
     }
 

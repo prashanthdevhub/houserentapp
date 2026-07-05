@@ -1,19 +1,55 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:http/http.dart' as http;
+import 'package:rentledg/config/app_config.dart';
+
+class AuthResult {
+  const AuthResult({
+    required this.isUserExisting,
+    this.jwt,
+    this.userName,
+    this.email,
+    this.sub,
+    this.tokenType,
+  });
+
+  final bool isUserExisting;
+  final String? jwt;
+  final String? userName;
+  final String? email;
+  final String? sub;
+  final String? tokenType;
+
+  factory AuthResult.fromJson(Map<String, dynamic> json) {
+    final token = json['token']?.toString();
+    final accessToken = json['access_token']?.toString();
+
+    return AuthResult(
+      isUserExisting: json['isUserExisting'] == true,
+      jwt: token ?? accessToken,
+      userName: json['userName']?.toString(),
+      email: json['email']?.toString(),
+      sub: json['sub']?.toString(),
+      tokenType: json['tokenType']?.toString(),
+    );
+  }
+}
 
 class AuthService {
   AuthService({Future<String?> Function()? signInWithGoogleOverride})
       : _signInWithGoogleOverride = signInWithGoogleOverride;
 
-  static const String _backendUrl = 'https://your-backend.com/auth/google';
+  static final Uri _backendUri = Uri.parse('${AppConfig.baseUrl}/login/g_login');
   final Future<String?> Function()? _signInWithGoogleOverride;
 
-  Future<String?> signInWithGoogle() async {
+  Future<AuthResult?> signInWithGoogle() async {
     if (_signInWithGoogleOverride != null) {
-      return _signInWithGoogleOverride!();
+      final jwt = await _signInWithGoogleOverride!();
+      return AuthResult(isUserExisting: jwt != null && jwt.isNotEmpty, jwt: jwt);
     }
 
     try {
@@ -32,24 +68,20 @@ class AuthService {
 
       debugPrint('Google ID token received: $idToken');
 
-      // TODO: Replace this temporary token return with the backend API call once available.
-      // final response = await http.post(
-      //   Uri.parse(_backendUrl),
-      //   headers: {'Content-Type': 'application/json'},
-      //   body: jsonEncode({'id_token': idToken}),
-      // );
-      //
-      // if (response.statusCode == 200) {
-      //   final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      //   final jwt = decoded['access_token']?.toString();
-      //   if (jwt != null && jwt.isNotEmpty) {
-      //     return jwt;
-      //   }
-      // } else {
-      //   debugPrint('Backend auth failed with status ${response.statusCode}: ${response.body}');
-      // }
+      final response = await http.post(
+        _backendUri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'g_token': idToken}),
+      );
+      
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        return AuthResult.fromJson(decoded);
+      } else {
+        debugPrint('Backend auth failed with status ${response.statusCode}: ${response.body}');
+      }
 
-      return idToken;
+      return AuthResult(isUserExisting: false, jwt: idToken);
     } on GoogleSignInException catch (error) {
       debugPrint('Google sign-in failed: $error');
       if (error.code == GoogleSignInExceptionCode.canceled) {

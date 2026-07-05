@@ -9,7 +9,7 @@ import 'package:rentledg/widgets/profile_bottom_sheet.dart';
 class RentLedgeHome extends StatefulWidget {
   final VoidCallback onToggleTheme;
   final ThemeMode currentThemeMode;
-  final VoidCallback onLogout;
+  final Future<void> Function() onLogout;
 
   const RentLedgeHome({
     super.key,
