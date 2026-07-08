@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:rentledg/config/app_config.dart';
+import 'package:rentledg/services/token_storage.dart';
 
 class RentOverview {
   const RentOverview({required this.collected, required this.pending});
@@ -27,13 +29,16 @@ class RentOverviewService {
   final http.Client _client;
 
   Future<RentOverview> fetchOverview({required String userId}) async {
-    final uri = Uri.https(
-      'rentledg-api.onrender.com',
-      '/user/rent_overview',
-      {'user_id': userId},
-    );
+    final uri = Uri.parse('${AppConfig.baseUrl}/user/rent_overview')
+        .replace(queryParameters: {'user_id': userId});
 
-    final response = await _client.get(uri).timeout(const Duration(seconds: 100));
+    final jwt = await TokenStorage.instance.readJwt();
+    final response = await _client.get(
+      uri,
+      headers: {
+        if (jwt != null && jwt.isNotEmpty) 'Authorization': 'Bearer $jwt',
+      },
+    ).timeout(const Duration(seconds: 20));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to load rent overview: ${response.statusCode}');

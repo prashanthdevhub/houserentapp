@@ -6,15 +6,15 @@ void main() {
     test('parses a new user response', () {
       final result = AuthResult.fromJson({
         'isUserExisting': false,
-        'userName': 'praoo',
-        'email': 'praootech@gmail.com',
-        'sub': '102498221032916744789',
+        'userName': 'testuser',
+        'email': 'test@example.com',
+        'sub': '1234567890',
       });
 
       expect(result.isUserExisting, isFalse);
-      expect(result.userName, 'praoo');
-      expect(result.email, 'praootech@gmail.com');
-      expect(result.sub, '102498221032916744789');
+      expect(result.userName, 'testuser');
+      expect(result.email, 'test@example.com');
+      expect(result.sub, '1234567890');
     });
 
     test('parses an existing user response', () {

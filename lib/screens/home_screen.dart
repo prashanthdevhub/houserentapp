@@ -272,7 +272,7 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                                     ),
                                   )
                                 : Text(
-                                    '${_collectedAmount.toStringAsFixed(2)}',
+                                    '₹${_collectedAmount.toStringAsFixed(2)}',
                                     style: TextStyle(
                                       color: theme.colorScheme.onPrimary,
                                       fontSize: 24,
@@ -318,7 +318,7 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                                     child: CircularProgressIndicator(strokeWidth: 2),
                                   )
                                 : Text(
-                                    '${_pendingAmount.toStringAsFixed(2)}',
+                                    '₹${_pendingAmount.toStringAsFixed(2)}',
                                     style: TextStyle(
                                       color: theme.colorScheme.onSurface,
                                       fontSize: 24,
