@@ -19,6 +19,10 @@ class ProfileScreen extends StatelessWidget {
 
     if (!context.mounted) return;
 
+    // Pop back to the Navigator's root so the login screen is visible once
+    // MyApp swaps the home route in onLogout.
+    Navigator.of(context).popUntil((route) => route.isFirst);
+
     await onLogout();
   }
 
@@ -96,7 +100,7 @@ class ProfileScreen extends StatelessWidget {
                 leading: const Icon(Icons.email_outlined),
                 title: const Text('Email'),
                 subtitle: const Text('user@example.com'),
-                tileColor: theme.colorScheme.surfaceContainerHighest.withOpacity(0.4),
+                tileColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),

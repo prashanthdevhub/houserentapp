@@ -4,7 +4,6 @@ import 'package:rentledg/services/rent_overview_service.dart';
 import 'package:rentledg/widgets/action_button.dart';
 import 'package:rentledg/widgets/add_ledger_dialog.dart';
 import 'package:rentledg/widgets/ledger_entry_card.dart';
-import 'package:rentledg/widgets/profile_bottom_sheet.dart';
 
 class RentLedgeHome extends StatefulWidget {
   final VoidCallback onToggleTheme;
@@ -164,19 +163,6 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
     );
   }
 
-  void _showProfileBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (context) {
-        return const ProfileBottomSheet();
-      },
-    );
-  }
-
   void _navigateToProfile() {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -257,7 +243,7 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
-                              color: theme.colorScheme.primary.withOpacity(0.25),
+                              color: theme.colorScheme.primary.withValues(alpha: 0.25),
                               blurRadius: 12,
                               offset: const Offset(0, 6),
                             ),
@@ -269,7 +255,7 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                             Text(
                               'TOTAL COLLECTED',
                               style: TextStyle(
-                                color: theme.colorScheme.onPrimary.withOpacity(0.8),
+                                color: theme.colorScheme.onPrimary.withValues(alpha: 0.8),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                                 letterSpacing: 1.2,
@@ -286,7 +272,7 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                                     ),
                                   )
                                 : Text(
-                                    '₹${_collectedAmount.toStringAsFixed(2)}',
+                                    '${_collectedAmount.toStringAsFixed(2)}',
                                     style: TextStyle(
                                       color: theme.colorScheme.onPrimary,
                                       fontSize: 24,
@@ -306,7 +292,7 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
-                              color: theme.colorScheme.shadow.withOpacity(0.08),
+                              color: theme.colorScheme.shadow.withValues(alpha: 0.08),
                               blurRadius: 10,
                               offset: const Offset(0, 4),
                             ),
@@ -318,7 +304,7 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                             Text(
                               'PENDING AMOUNT',
                               style: TextStyle(
-                                color: theme.colorScheme.onSurface.withOpacity(0.7),
+                                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                                 letterSpacing: 1.2,
@@ -332,7 +318,7 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                                     child: CircularProgressIndicator(strokeWidth: 2),
                                   )
                                 : Text(
-                                    '₹${_pendingAmount.toStringAsFixed(2)}',
+                                    '${_pendingAmount.toStringAsFixed(2)}',
                                     style: TextStyle(
                                       color: theme.colorScheme.onSurface,
                                       fontSize: 24,
@@ -425,7 +411,7 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                   decoration: InputDecoration(
                     hintText: 'Search tenants or properties...',
                     hintStyle: TextStyle(
-                      color: theme.colorScheme.onSurface.withOpacity(0.45),
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
                     ),
                     prefixIcon: Icon(
                       Icons.search,
@@ -443,7 +429,7 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                           )
                         : null,
                     filled: true,
-                    fillColor: theme.colorScheme.onSurface.withOpacity(0.05),
+                    fillColor: theme.colorScheme.onSurface.withValues(alpha: 0.05),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,
@@ -455,14 +441,14 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
                       borderSide: BorderSide(
-                        color: theme.colorScheme.outline.withOpacity(0.12),
+                        color: theme.colorScheme.outline.withValues(alpha: 0.12),
                         width: 1,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
                       borderSide: BorderSide(
-                        color: theme.colorScheme.primary.withOpacity(0.5),
+                        color: theme.colorScheme.primary.withValues(alpha: 0.5),
                         width: 1.5,
                       ),
                     ),
@@ -486,14 +472,14 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                       Icon(
                         Icons.search_off_rounded,
                         size: 64,
-                        color: theme.colorScheme.onSurface.withOpacity(0.2),
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
                       ),
                       const SizedBox(height: 16),
                       Text(
                         'No Matching Entries',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.onSurface.withOpacity(0.7),
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -501,7 +487,7 @@ class _RentLedgeHomeState extends State<RentLedgeHome> {
                         'Try searching with a different name or unit number.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurface.withOpacity(0.4),
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
                         ),
                       ),
                     ],

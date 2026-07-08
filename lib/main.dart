@@ -55,7 +55,6 @@ class _MyAppState extends State<MyApp> {
   }
 
   void _handleLogin(String jwt) {
-    debugPrint('MyApp handling login with jwt: $jwt');
     setState(() {
       _isLoggedIn = jwt.isNotEmpty;
     });
@@ -75,20 +74,13 @@ class _MyAppState extends State<MyApp> {
     await TokenStorage.instance.clearJwt();
     if (!mounted) return;
 
+    // There is no Navigator above MyApp, so navigation back to the login
+    // screen is driven declaratively: flipping _isLoggedIn swaps the home
+    // route. Callers inside the Navigator (e.g. ProfileScreen) must pop
+    // their pushed routes before invoking this.
     setState(() {
       _isLoggedIn = false;
     });
-
-    if (!mounted) return;
-    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (context) => LoginScreen(
-          onLogin: _handleLogin,
-          authService: widget.authService,
-        ),
-      ),
-      (route) => false,
-    );
   }
 
   @override

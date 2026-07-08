@@ -23,10 +23,10 @@ class ActionButton extends StatelessWidget {
         margin: const EdgeInsets.only(right: 16, top: 8, bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         decoration: BoxDecoration(
-          color: isDark ? color.withOpacity(0.15) : color.withOpacity(0.08),
+          color: isDark ? color.withValues(alpha: 0.15) : color.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: color.withOpacity(isDark ? 0.3 : 0.15),
+            color: color.withValues(alpha: isDark ? 0.3 : 0.15),
             width: 1,
           ),
         ),

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:rentledg/config/app_config.dart';
@@ -48,25 +48,18 @@ class AuthService {
 
   Future<AuthResult?> signInWithGoogle() async {
     if (_signInWithGoogleOverride != null) {
-      final jwt = await _signInWithGoogleOverride!();
+      final jwt = await _signInWithGoogleOverride();
       return AuthResult(isUserExisting: jwt != null && jwt.isNotEmpty, jwt: jwt);
     }
 
     try {
       final account = await GoogleSignIn.instance.authenticate();
       final idToken = account.authentication.idToken;
-  debugPrint('T: ${account.authentication.idToken}');
-      if (idToken != null && idToken.isNotEmpty) {
-        await Clipboard.setData(ClipboardData(text: idToken));
-  debugPrint('Token copied to clipboard. Length: ${idToken.length}');
-      }
 
       if (idToken == null || idToken.isEmpty) {
         debugPrint('Google sign-in completed but no idToken was returned.');
         return null;
       }
-
-      debugPrint('Google ID token received: $idToken');
 
       final response = await http.post(
         _backendUri,

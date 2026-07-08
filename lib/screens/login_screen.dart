@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rentledg/screens/signin_screen.dart';
-import 'package:rentledg/screens/home_screen.dart';
 import 'package:rentledg/services/auth_service.dart';
 import 'package:rentledg/services/token_storage.dart';
 
@@ -43,39 +42,23 @@ class _LoginScreenState extends State<LoginScreen> {
     } else if (authResult.isUserExisting) {
       final jwt = authResult.jwt;
       if (jwt != null && jwt.isNotEmpty) {
-        debugPrint('LoginScreen received jwt: $jwt');
+        // MyApp owns the logged-in state; flipping it swaps the home route,
+        // so no manual navigation is needed here.
         widget.onLogin(jwt);
         await TokenStorage.instance.saveJwt(jwt);
-        if (!mounted) return;
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => RentLedgeHome(
-              onToggleTheme: () {},
-              currentThemeMode: ThemeMode.light,
-              onLogout: () async {},
-            ),
-          ),
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Sign-in succeeded but no session token was returned.')),
         );
       }
     } else {
-      if (!mounted) return;
-      Navigator.of(context).pushReplacement(
+      Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => SignInScreen(
             userName: authResult.userName,
             email: authResult.email,
             sub: authResult.sub,
-            onContinue: () {
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(
-                  builder: (context) => RentLedgeHome(
-                    onToggleTheme: () {},
-                    currentThemeMode: ThemeMode.light,
-                    onLogout: () async {},
-                  ),
-                ),
-              );
-            },
+            onContinue: (signupJwt) => _completeSignup(signupJwt, authResult),
           ),
         ),
       );
@@ -85,6 +68,29 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() {
         _isLoading = false;
       });
+    }
+  }
+
+  Future<void> _completeSignup(String? signupJwt, AuthResult authResult) async {
+    if (!mounted) return;
+
+    // Return to the login route (the Navigator's first route) so that when
+    // MyApp swaps the home route to RentLedgeHome nothing is stacked on top.
+    Navigator.of(context).popUntil((route) => route.isFirst);
+
+    final jwt = (signupJwt != null && signupJwt.isNotEmpty)
+        ? signupJwt
+        : authResult.jwt;
+
+    if (jwt != null && jwt.isNotEmpty) {
+      widget.onLogin(jwt);
+      await TokenStorage.instance.saveJwt(jwt);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Account created. Please sign in with Google to continue.'),
+        ),
+      );
     }
   }
 
@@ -108,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     borderRadius: BorderRadius.circular(32),
                     boxShadow: [
                       BoxShadow(
-                        color: theme.colorScheme.primary.withOpacity(0.18),
+                        color: theme.colorScheme.primary.withValues(alpha: 0.18),
                         blurRadius: 20,
                         offset: const Offset(0, 10),
                       ),

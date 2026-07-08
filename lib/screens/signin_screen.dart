@@ -5,7 +5,9 @@ import 'package:http/http.dart' as http;
 import 'package:rentledg/config/app_config.dart';
 
 class SignInScreen extends StatefulWidget {
-  final VoidCallback onContinue;
+  /// Called after a successful signup with the session token from the
+  /// backend response, or null if the response did not include one.
+  final void Function(String? jwt) onContinue;
   final String? userName;
   final String? email;
   final String? sub;
@@ -88,10 +90,20 @@ class _SignInScreenState extends State<SignInScreen> {
       if (!mounted) return;
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
+        String? jwt;
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map<String, dynamic>) {
+            jwt = (decoded['token'] ?? decoded['access_token'])?.toString();
+          }
+        } on FormatException {
+          jwt = null;
+        }
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Signed in successfully.')),
         );
-        widget.onContinue();
+        widget.onContinue(jwt);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Signup failed: ${response.body}')),

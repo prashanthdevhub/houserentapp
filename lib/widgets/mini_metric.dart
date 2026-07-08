@@ -20,7 +20,7 @@ class MiniMetric extends StatelessWidget {
         Text(
           title,
           style: TextStyle(
-            color: textColor.withOpacity(0.7),
+            color: textColor.withValues(alpha: 0.7),
             fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
