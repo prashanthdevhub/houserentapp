@@ -3,6 +3,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:rentledg/screens/home_screen.dart';
 import 'package:rentledg/screens/login_screen.dart';
 import 'package:rentledg/services/auth_service.dart';
+import 'package:rentledg/services/jwt_utils.dart';
 import 'package:rentledg/services/token_storage.dart';
 
 Future<void> main() async {
@@ -21,7 +22,11 @@ Future<void> main() async {
     debugPrint('Please configure your Google OAuth client IDs in Google Cloud Console.');
   }
 
-  final storedJwt = await TokenStorage.instance.readJwt();
+  var storedJwt = await TokenStorage.instance.readJwt();
+  if (storedJwt != null && JwtUtils.isExpired(storedJwt)) {
+    await TokenStorage.instance.clearJwt();
+    storedJwt = null;
+  }
 
   runApp(MyApp(initialJwt: storedJwt));
 }

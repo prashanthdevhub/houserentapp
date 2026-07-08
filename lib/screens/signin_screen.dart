@@ -25,6 +25,7 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
+  final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _emailController;
   late final TextEditingController _mobileController;
@@ -61,8 +62,25 @@ class _SignInScreenState extends State<SignInScreen> {
     super.dispose();
   }
 
+  Future<void> _pickDob() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(now.year - 25),
+      firstDate: DateTime(1900),
+      lastDate: now,
+    );
+    if (picked != null) {
+      _dobController.text =
+          '${picked.year.toString().padLeft(4, '0')}-'
+          '${picked.month.toString().padLeft(2, '0')}-'
+          '${picked.day.toString().padLeft(2, '0')}';
+    }
+  }
+
   Future<void> _handleSignIn() async {
     if (_isSubmitting) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     setState(() {
       _isSubmitting = true;
@@ -81,11 +99,13 @@ class _SignInScreenState extends State<SignInScreen> {
     };
 
     try {
-      final response = await http.post(
-        Uri.parse('${AppConfig.baseUrl}/login/g_signup'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(payload),
-      );
+      final response = await http
+          .post(
+            Uri.parse('${AppConfig.baseUrl}/login/g_signup'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(payload),
+          )
+          .timeout(const Duration(seconds: 20));
 
       if (!mounted) return;
 
@@ -105,14 +125,18 @@ class _SignInScreenState extends State<SignInScreen> {
         );
         widget.onContinue(jwt);
       } else {
+        debugPrint(
+          'Signup failed with status ${response.statusCode}: ${response.body}',
+        );
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Signup failed: ${response.body}')),
+          const SnackBar(content: Text('Signup failed. Please try again.')),
         );
       }
     } catch (error) {
+      debugPrint('Signup error: $error');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Signup error: $error')),
+        const SnackBar(content: Text('Signup failed. Please check your connection and try again.')),
       );
     } finally {
       if (mounted) {
@@ -135,7 +159,9 @@ class _SignInScreenState extends State<SignInScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          child: Column(
+          child: Form(
+            key: _formKey,
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -176,6 +202,10 @@ class _SignInScreenState extends State<SignInScreen> {
                   hintText: 'Enter your mobile number',
                 ),
                 keyboardType: TextInputType.phone,
+                validator: (value) =>
+                    RegExp(r'^\d{10}$').hasMatch(value?.trim() ?? '')
+                        ? null
+                        : 'Enter a valid 10-digit mobile number',
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -185,6 +215,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   border: OutlineInputBorder(),
                   hintText: 'Enter your address',
                 ),
+                validator: (value) => (value?.trim().isNotEmpty ?? false)
+                    ? null
+                    : 'Address is required',
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -194,6 +227,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   border: OutlineInputBorder(),
                   hintText: 'Enter your city',
                 ),
+                validator: (value) => (value?.trim().isNotEmpty ?? false)
+                    ? null
+                    : 'City is required',
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -203,6 +239,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   border: OutlineInputBorder(),
                   hintText: 'Enter your state',
                 ),
+                validator: (value) => (value?.trim().isNotEmpty ?? false)
+                    ? null
+                    : 'State is required',
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -212,15 +251,26 @@ class _SignInScreenState extends State<SignInScreen> {
                   border: OutlineInputBorder(),
                   hintText: 'Enter your pincode',
                 ),
+                keyboardType: TextInputType.number,
+                validator: (value) =>
+                    RegExp(r'^\d{6}$').hasMatch(value?.trim() ?? '')
+                        ? null
+                        : 'Enter a valid 6-digit pincode',
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _dobController,
+                readOnly: true,
                 decoration: const InputDecoration(
                   labelText: 'DOB',
                   border: OutlineInputBorder(),
                   hintText: 'YYYY-MM-DD',
+                  suffixIcon: Icon(Icons.calendar_today_outlined),
                 ),
+                onTap: _pickDob,
+                validator: (value) => (value?.trim().isNotEmpty ?? false)
+                    ? null
+                    : 'Date of birth is required',
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -231,6 +281,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
               ),
             ],
+            ),
           ),
         ),
       ),

@@ -61,20 +61,23 @@ class AuthService {
         return null;
       }
 
-      final response = await http.post(
-        _backendUri,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'g_token': idToken}),
-      );
-      
+      final response = await http
+          .post(
+            _backendUri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'g_token': idToken}),
+          )
+          .timeout(const Duration(seconds: 20));
+
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         return AuthResult.fromJson(decoded);
-      } else {
-        debugPrint('Backend auth failed with status ${response.statusCode}: ${response.body}');
       }
 
-      return AuthResult(isUserExisting: false, jwt: idToken);
+      // Fail closed: without a backend-issued session the user is not
+      // signed in. Never fall back to the raw Google ID token.
+      debugPrint('Backend auth failed with status ${response.statusCode}');
+      return null;
     } on GoogleSignInException catch (error) {
       debugPrint('Google sign-in failed: $error');
       if (error.code == GoogleSignInExceptionCode.canceled) {

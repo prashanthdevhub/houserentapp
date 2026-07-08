@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     android:installLocation="internalOnly">
+    <!-- Required in the main manifest (not just debug) so release builds
+         can reach the RentLedge API and Google sign-in. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="rentledg"
         android:name="${applicationName}"
